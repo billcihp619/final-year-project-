@@ -1,47 +1,10 @@
-/* ShopWise Studio interactions: navigation, reveals, form polish and contrast-safe overrides. */
+/* ShopWise navigation, accessible reveals, forms and interactive 3D surfaces. */
 (() => {
   'use strict';
-
-  // This layer loads after every stylesheet and fixes conflicts between the older theme files.
-  const contrastFix = document.createElement('style');
-  contrastFix.id = 'shopwise-contrast-fix';
-  contrastFix.textContent = `
-    .desktop-sidebar{color:#211b18!important;background:rgba(255,253,249,.97)!important}
-    .side-brand b{color:#211b18!important}
-    .side-brand small,.side-foot{color:#806f66!important}
-    .side-nav a{color:#8a817d!important}
-    .side-nav a:hover,.side-nav a.on{color:#fff!important}
-
-    .auth .card{color:#211b18!important;background:rgba(255,253,249,.96)!important}
-    .auth .form label,.auth fieldset legend{color:#493b34!important}
-    .auth .hint{color:#806f66!important}
-    .auth .form input,.auth .form select,.auth .form textarea{
-      color:#211b18!important;background:#fff!important;border-color:rgba(60,40,30,.18)!important;
-    }
-    .auth .form input::placeholder,.auth .form textarea::placeholder{color:#aaa09a!important;opacity:1}
-    .phone-field{display:flex!important;align-items:stretch!important;overflow:hidden!important;background:#fff!important;border:1.5px solid rgba(60,40,30,.18)!important;border-radius:13px!important}
-    .phone-field span{display:flex!important;align-items:center!important;padding:0 14px!important;background:#fff0e8!important;color:#d83d32!important;font-weight:850!important;border-right:1px solid rgba(60,40,30,.12)!important}
-    .phone-field input{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-width:0!important}
-    .auth .btn.primary{color:#fff!important}
-
-    .stat,.tile,.list,.card{color:#211b18!important}
-    .stat b,.tile,.tile span,.li,.li b,.card h2,.card h3{color:#211b18!important}
-    .stat span,.stat small,.li small{color:#806f66!important}
-    .tile .ic{color:#00a896!important}
-    .alert.info,.alert.info b{color:#007f73!important}
-    .topbar,.tb-title h1{color:#211b18!important}
-    .tb-title small{color:#806f66!important}
-
-    [data-theme="dark"] .auth .card,[data-theme="dark"] .stat,[data-theme="dark"] .tile,[data-theme="dark"] .list{
-      color:#211b18!important;background:rgba(255,253,249,.96)!important;
-    }
-    [data-theme="dark"] .auth .form label,[data-theme="dark"] .auth fieldset legend,[data-theme="dark"] .stat b,[data-theme="dark"] .tile{
-      color:#211b18!important;
-    }
-  `;
-  document.head.appendChild(contrastFix);
-
   const body = document.body;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+
   const menu = document.querySelector('[data-menu-toggle]');
   const scrim = document.querySelector('[data-sidebar-scrim]');
   const closeSidebar = () => body.classList.remove('sidebar-open');
@@ -50,9 +13,9 @@
   addEventListener('keydown', event => { if (event.key === 'Escape') closeSidebar(); });
   document.querySelectorAll('.side-nav a').forEach(link => link.addEventListener('click', closeSidebar));
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targets = document.querySelectorAll('.hero,.stats,.tiles,.card,.list,.alerts,.dashboard-chart-suite');
-  if (reduce || !('IntersectionObserver' in window)) {
+  targets.forEach(element => element.classList.remove('reveal','in'));
+  if (reduceMotion || !('IntersectionObserver' in window)) {
     targets.forEach(element => element.classList.add('is-visible'));
   } else {
     targets.forEach(element => element.classList.add('reveal-studio'));
@@ -60,11 +23,37 @@
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
-    }), { threshold:.08, rootMargin:'0px 0px -24px' });
+    }), {threshold:.08,rootMargin:'0px 0px -24px'});
     targets.forEach(element => observer.observe(element));
   }
 
-  document.querySelectorAll('input[type="number"]').forEach(input => {
-    input.addEventListener('wheel', () => input.blur(), { passive:true });
+  if (!reduceMotion && finePointer) {
+    document.querySelectorAll('.hero,.stat,.tile,.chart-panel').forEach(element => {
+      element.classList.add('sw3d');
+      if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
+      const glow = document.createElement('span');
+      glow.className = 'sw-glow';
+      glow.setAttribute('aria-hidden','true');
+      element.appendChild(glow);
+      element.addEventListener('pointermove', event => {
+        const box = element.getBoundingClientRect();
+        const x = (event.clientX-box.left)/box.width;
+        const y = (event.clientY-box.top)/box.height;
+        element.style.setProperty('--x',`${x*100}%`);
+        element.style.setProperty('--y',`${y*100}%`);
+        element.style.transform = `perspective(1000px) rotateX(${(.5-y)*5}deg) rotateY(${(x-.5)*5}deg) translateY(-3px)`;
+      });
+      element.addEventListener('pointerleave', () => { element.style.transform = ''; });
+    });
+  }
+
+  document.querySelectorAll('input[type="number"]').forEach(input => input.addEventListener('wheel', () => input.blur(), {passive:true}));
+  document.querySelectorAll('input[name="phone_local"]').forEach(input => input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g,'').slice(0,9);
+    input.setCustomValidity(input.value.length === 9 ? '' : 'Enter exactly 9 digits after +233.');
+  }));
+  document.querySelectorAll('.scroll-x').forEach(scroller => {
+    scroller.tabIndex = 0;
+    scroller.setAttribute('aria-label',scroller.getAttribute('aria-label') || 'Scrollable data table');
   });
 })();

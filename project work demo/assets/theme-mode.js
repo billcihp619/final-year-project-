@@ -1,27 +1,31 @@
-/* Persistent light/dark mode with system preference fallback. */
+/* Reliable ShopWise light/dark mode. Light is the default. */
 (() => {
+  'use strict';
   const root = document.documentElement;
   const key = 'shopwise-theme';
-  const systemDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
   const saved = localStorage.getItem(key);
-  const initial = saved === 'light' || saved === 'dark' ? saved : (systemDark() ? 'dark' : 'light');
-  root.dataset.theme = initial;
+  root.dataset.theme = saved === 'dark' ? 'dark' : 'light';
 
-  const syncButton = () => {
-    const button = document.querySelector('[data-theme-toggle]');
-    if (!button) return;
+  const sync = () => {
     const dark = root.dataset.theme === 'dark';
-    button.textContent = dark ? '☀' : '☾';
-    button.setAttribute('aria-label', dark ? 'Use light mode' : 'Use dark mode');
-    button.setAttribute('title', dark ? 'Use light mode' : 'Use dark mode');
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.textContent = dark ? '☀' : '☾';
+      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      button.setAttribute('aria-pressed', String(dark));
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#171514' : '#fff8ef');
   };
 
   addEventListener('DOMContentLoaded', () => {
-    syncButton();
-    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(key, root.dataset.theme);
-      syncButton();
+    sync();
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(key, root.dataset.theme);
+        sync();
+      });
     });
   });
 })();

@@ -18,5 +18,6 @@
 <script src="assets/app.js"></script>
 <script src="assets/theme.js"></script>
 <script src="assets/cinematic.js"></script>
+<script src="assets/dramatic.js"></script>
 </body>
 </html>

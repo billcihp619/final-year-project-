@@ -12,6 +12,7 @@ $bare = $bare ?? false;
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/cinematic.css">
+<link rel="stylesheet" href="assets/dramatic.css">
 </head>
 <body class="<?= $bare ? 'bare' : 'app' ?>">
 <?php if (!$bare): ?>

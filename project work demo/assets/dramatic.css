@@ -1,0 +1,157 @@
+/* High-impact motion layer */
+.motion-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #080b1b;
+  animation: introExit .9s 1.3s cubic-bezier(.76,0,.24,1) forwards;
+}
+.motion-intro::before,
+.motion-intro::after {
+  content: "";
+  position: absolute;
+  width: 72vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+  mix-blend-mode: screen;
+}
+.motion-intro::before {
+  left: -28vmax;
+  top: -34vmax;
+  background: radial-gradient(circle, #00e5ff 0, #5b5dfd 35%, transparent 68%);
+  animation: introOrbA 1.8s cubic-bezier(.2,.8,.2,1) both;
+}
+.motion-intro::after {
+  right: -30vmax;
+  bottom: -38vmax;
+  background: radial-gradient(circle, #ff3dab 0, #ff7a00 34%, transparent 68%);
+  animation: introOrbB 1.8s cubic-bezier(.2,.8,.2,1) both;
+}
+.motion-intro__word {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(3.4rem, 14vw, 11rem);
+  font-weight: 850;
+  letter-spacing: -.09em;
+  line-height: .8;
+  text-shadow: 0 20px 70px rgba(0,0,0,.42);
+  animation: wordImpact 1.35s cubic-bezier(.16,1,.3,1) both;
+}
+.motion-intro__word span {
+  display: block;
+  font-size: .14em;
+  margin-top: 1.2em;
+  text-align: center;
+  letter-spacing: .45em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+
+body.motion-ready .topbar { animation: topbarDrop .8s 1.65s cubic-bezier(.16,1,.3,1) both; }
+body.motion-ready main.wrap { animation: pageArrive .95s 1.55s cubic-bezier(.16,1,.3,1) both; }
+body.motion-ready .bottomnav { animation: navRise .85s 1.75s cubic-bezier(.16,1,.3,1) both; }
+
+/* Much larger moving background fields */
+body.app::after {
+  content: "";
+  position: fixed;
+  inset: -35vmax;
+  z-index: -2;
+  pointer-events: none;
+  opacity: .2;
+  background: conic-gradient(from 180deg, #22d3ee, #6366f1, #d946ef, #fb7185, #f59e0b, #22d3ee);
+  filter: blur(110px) saturate(135%);
+  animation: ambientSpin 24s linear infinite;
+}
+
+/* Hero behaves like a moving stage */
+body.app .hero {
+  min-height: clamp(360px, 56vw, 560px);
+  transform-style: preserve-3d;
+  box-shadow: 0 42px 110px rgba(76,29,149,.4);
+}
+body.app .hero .label { animation: heroTextIn .9s 1.95s both; }
+body.app .hero .big { animation: heroNumberIn 1.15s 2.05s cubic-bezier(.16,1,.3,1) both; }
+body.app .hero .split { animation: heroTextIn .9s 2.28s both; }
+body.app .hero::before {
+  width: clamp(390px, 65vw, 760px);
+  height: clamp(390px, 65vw, 760px);
+  animation: dramaticOrb 7s ease-in-out infinite alternate !important;
+}
+body.app .hero::after {
+  height: 190px;
+  animation: dramaticSweep 4.8s ease-in-out infinite !important;
+}
+
+/* Staggered cards fly upward */
+.stats > *, .tiles > *, .alerts > * {
+  opacity: 0;
+  transform: translateY(55px) scale(.9) rotateX(10deg);
+  animation: cardLaunch .85s cubic-bezier(.16,1,.3,1) forwards;
+}
+.stats > *:nth-child(1), .tiles > *:nth-child(1), .alerts > *:nth-child(1) { animation-delay: 2.20s; }
+.stats > *:nth-child(2), .tiles > *:nth-child(2), .alerts > *:nth-child(2) { animation-delay: 2.28s; }
+.stats > *:nth-child(3), .tiles > *:nth-child(3), .alerts > *:nth-child(3) { animation-delay: 2.36s; }
+.stats > *:nth-child(4), .tiles > *:nth-child(4), .alerts > *:nth-child(4) { animation-delay: 2.44s; }
+.stats > *:nth-child(n+5), .tiles > *:nth-child(n+5), .alerts > *:nth-child(n+5) { animation-delay: 2.52s; }
+
+/* Magnetic depth and glow */
+.motion-card { will-change: transform; }
+.tile:hover, .stat:hover, .card:hover {
+  box-shadow: 0 34px 80px rgba(76,29,149,.24), 0 0 0 1px rgba(124,58,237,.18);
+}
+.pointer-glow {
+  position: fixed;
+  z-index: 999;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: color-dodge;
+  background: radial-gradient(circle, rgba(255,255,255,.95), rgba(34,211,238,.35) 22%, transparent 68%);
+  transition: opacity .25s ease;
+}
+
+/* Authentication gets an oversized editorial entrance */
+body.bare .brand h1 { animation: authTitle 1.1s 1.75s cubic-bezier(.16,1,.3,1) both; }
+body.bare .brand .logo { animation: logoBurst 1.2s 1.55s cubic-bezier(.16,1,.3,1) both, logoFloat 4s 2.8s ease-in-out infinite; }
+body.bare .auth .card { animation: authCardIn 1s 2s cubic-bezier(.16,1,.3,1) both; }
+body.bare::after { animation: authPlanetDramatic 7s ease-in-out infinite alternate !important; }
+
+@keyframes introExit { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+@keyframes introOrbA { from { transform: translate(-20%, -15%) scale(.55); } to { transform: translate(35%, 28%) scale(1.15); } }
+@keyframes introOrbB { from { transform: translate(20%, 20%) scale(.5); } to { transform: translate(-28%, -22%) scale(1.18); } }
+@keyframes wordImpact { 0% { opacity:0; transform: scale(1.8); filter: blur(20px); } 55% { opacity:1; transform: scale(.94); filter: blur(0); } 100% { transform: scale(1); } }
+@keyframes topbarDrop { from { opacity:0; transform: translateY(-100%); } to { opacity:1; transform:none; } }
+@keyframes navRise { from { opacity:0; transform: translate(-50%, 120%); } to { opacity:1; transform: translate(-50%,0); } }
+@keyframes pageArrive { from { opacity:0; transform: translateY(35px) scale(.98); } to { opacity:1; transform:none; } }
+@keyframes ambientSpin { to { transform: rotate(360deg) scale(1.12); } }
+@keyframes heroTextIn { from { opacity:0; transform: translateY(32px); } to { opacity:1; transform:none; } }
+@keyframes heroNumberIn { from { opacity:0; transform: translateY(70px) scale(.72); filter: blur(14px); } to { opacity:1; transform:none; filter:none; } }
+@keyframes dramaticOrb { from { transform: translate3d(30px,-30px,80px) scale(.82) rotate(-8deg); } to { transform: translate3d(-80px,90px,130px) scale(1.18) rotate(12deg); } }
+@keyframes dramaticSweep { 0%,100% { opacity:.1; transform: translateX(45%) rotate(-18deg) scale(.75); } 50% { opacity:1; transform: translateX(-45%) rotate(-18deg) scale(1.3); } }
+@keyframes cardLaunch { to { opacity:1; transform:none; } }
+@keyframes authTitle { from { opacity:0; transform: translateX(-80px) skewX(-10deg); filter: blur(12px); } to { opacity:1; transform:none; filter:none; } }
+@keyframes logoBurst { from { opacity:0; transform: scale(.2) rotate(-90deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+@keyframes authCardIn { from { opacity:0; transform: translateY(90px) rotateX(18deg) scale(.88); } to { opacity:1; transform:none; } }
+@keyframes authPlanetDramatic { from { transform: translate3d(5vw,-5vh,0) scale(.78) rotate(-12deg); } to { transform: translate3d(-15vw,15vh,0) scale(1.2) rotate(15deg); } }
+
+@media (max-width: 760px) {
+  .motion-intro__word { font-size: 19vw; }
+  body.app .hero { min-height: 390px; }
+  .pointer-glow { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-intro { display:none; }
+  body.motion-ready .topbar, body.motion-ready main.wrap, body.motion-ready .bottomnav,
+  .stats > *, .tiles > *, .alerts > *, body.bare .brand h1, body.bare .brand .logo,
+  body.bare .auth .card { animation:none !important; opacity:1; transform:none; filter:none; }
+  body.app::after, body.app .hero::before, body.app .hero::after, body.bare::after { animation:none !important; }
+}

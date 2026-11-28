@@ -7,7 +7,9 @@
 </nav>
 <?php endif; ?>
 <script src="assets/app.js"></script>
+<script src="assets/theme-mode.js"></script>
 <script src="assets/studio.js"></script>
 <?php if ($nav === 'home'): ?><script src="assets/dashboard-charts.js"></script><?php endif; ?>
+<?php if ($bare): ?><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Change colour mode" style="position:fixed;right:16px;top:16px;z-index:50">☾</button><?php endif; ?>
 </body>
 </html>

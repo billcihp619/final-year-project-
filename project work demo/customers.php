@@ -1,0 +1,5 @@
+<?php
+require __DIR__ . '/includes/init.php';
+require_login();
+$type = 'customer';
+require __DIR__ . '/includes/party.php';

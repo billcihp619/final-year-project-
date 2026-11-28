@@ -6,10 +6,11 @@ $bare = $bare ?? false;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e9e5a">
+<meta name="theme-color" content="#4f46e5">
 <title><?= e($title ?? APP_NAME) ?> · <?= APP_NAME ?></title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="<?= $bare ? 'bare' : 'app' ?>">
 <?php if (!$bare): ?>

@@ -16,5 +16,6 @@
 </nav>
 <?php endif; ?>
 <script src="assets/app.js"></script>
+<script src="assets/theme.js"></script>
 </body>
 </html>

@@ -19,5 +19,9 @@
 <script src="assets/theme.js"></script>
 <script src="assets/cinematic.js"></script>
 <script src="assets/dramatic.js"></script>
+<?php if (($nav ?? '') === 'home'): ?>
+<link rel="stylesheet" href="assets/dashboard-charts.css">
+<script src="assets/dashboard-charts.js"></script>
+<?php endif; ?>
 </body>
 </html>

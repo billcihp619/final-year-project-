@@ -1,0 +1,14 @@
+<?php
+require __DIR__.'/includes/init.php';require_login();
+$bal=balances($uid);$cash=$bal['cash']+$bal['momo'];$month=date('Y-m-d',strtotime('-30 days'));
+$sales=(float)val('SELECT COALESCE(SUM(total),0) FROM sales WHERE user_id=? AND sale_date>=?',[$uid,$month]);
+$cogs=(float)val('SELECT COALESCE(SUM(cost_total),0) FROM sales WHERE user_id=? AND sale_date>=?',[$uid,$month]);
+$expenses=(float)val('SELECT COALESCE(SUM(amount),0) FROM expenses WHERE user_id=? AND expense_date>=?',[$uid,$month]);
+$receivables=(float)val('SELECT COALESCE(SUM(total-paid),0) FROM sales WHERE user_id=?',[$uid]);
+$payables=(float)val('SELECT COALESCE(SUM(total-paid),0) FROM purchases WHERE user_id=?',[$uid]);
+$costRise=max(0,min(100,num($_GET['cost_rise']??10)));$salesFall=max(0,min(100,num($_GET['sales_fall']??5)));$expenseRise=max(0,min(100,num($_GET['expense_rise']??5)));$collection=max(0,min(100,num($_GET['collection']??70)));
+$projectSales=$sales*(1-$salesFall/100);$projectCogs=$cogs*(1+$costRise/100);$projectExpenses=$expenses*(1+$expenseRise/100);$profit=$projectSales-$projectCogs-$projectExpenses;$cashAfter=$cash+$projectSales+($receivables*$collection/100)-$projectCogs-$projectExpenses-$payables;
+$title='What-if simulator';$nav='scenario';$back='index.php';include __DIR__.'/includes/header.php';?>
+<section class="hero"><div class="label">SME resilience planning</div><div class="big" style="font-size:clamp(2.5rem,8vw,5rem)">Test inflation shocks</div><p style="margin:0;opacity:.85">Explore possible outcomes using the last 30 days of your own records.</p></section>
+<form class="card form" method="get"><div class="row2"><label>Supplier costs rise (%)<input type="number" name="cost_rise" min="0" max="100" step="1" value="<?=e($costRise)?>"></label><label>Sales fall (%)<input type="number" name="sales_fall" min="0" max="100" step="1" value="<?=e($salesFall)?>"></label><label>Expenses rise (%)<input type="number" name="expense_rise" min="0" max="100" step="1" value="<?=e($expenseRise)?>"></label><label>Receivables collected (%)<input type="number" name="collection" min="0" max="100" step="1" value="<?=e($collection)?>"></label></div><button class="btn primary block">Run scenario</button></form>
+<div class="stats"><div class="stat"><span>Projected sales</span><b><?=money($projectSales)?></b></div><div class="stat"><span>Projected gross costs</span><b><?=money($projectCogs)?></b></div><div class="stat"><span>Projected profit</span><b class="<?=$profit<0?'red':'green'?>"><?=money($profit)?></b></div><div class="stat"><span>Estimated cash position</span><b class="<?=$cashAfter<0?'red':'green'?>"><?=money($cashAfter)?></b></div></div><div class="alert warn"><span><?=icon('alert')?></span><div><b>Scenario, not financial advice</b>Results are simplified estimates based on recorded transactions and the assumptions above.</div></div><?php include __DIR__.'/includes/footer.php';?>

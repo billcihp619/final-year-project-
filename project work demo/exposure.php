@@ -1,0 +1,8 @@
+<?php
+require __DIR__.'/includes/init.php';require_login();
+$products=rows('SELECT p.*,COALESCE(SUM(si.qty),0)/30 velocity FROM products p LEFT JOIN sale_items si ON si.product_id=p.id LEFT JOIN sales s ON s.id=si.sale_id AND s.sale_date>=? WHERE p.user_id=? AND p.active=1 GROUP BY p.id ORDER BY (CASE WHEN p.prev_cost>0 THEN p.last_cost/p.prev_cost ELSE 1 END) DESC',[date('Y-m-d',strtotime('-29 days')),$uid]);
+$title='Inflation exposure';$nav='exposure';$back='index.php';include __DIR__.'/includes/header.php';?>
+<section class="hero"><div class="label">Cost pressure map</div><div class="big" style="font-size:clamp(2.5rem,8vw,5rem)">Inflation exposure</div><p style="margin:0;opacity:.85">See which products are rising fastest, tie up the most capital and may run out soon.</p></section><div class="list">
+<?php foreach($products as$p):$rise=$p['prev_cost']>0?(($p['last_cost']/$p['prev_cost'])-1)*100:0;$value=$p['qty']*$p['avg_cost'];$cover=$p['velocity']>0?$p['qty']/$p['velocity']:null;?>
+<div class="li"><span class="avatar"><?=icon('trend')?></span><div class="main"><b><?=e($p['name'])?> <?php if(abs($rise)>=.1):?><span class="badge <?=$rise>0?'red':'green'?>"><?=$rise>0?'▲':'▼'?> <?=pct(abs($rise))?></span><?php endif;?></b><small>Inventory value <?=money($value)?> · <?=($cover!==null?qtyf($cover).' days stock cover':'No recent sales velocity')?></small><div class="meter <?=$rise>8?'bad':''?>"><i style="width:<?=min(100,max(3,abs($rise)*5))?>%"></i></div></div><div class="end"><b><?=money($p['last_cost'])?></b><small>latest cost</small></div></div>
+<?php endforeach;?><?php if(!$products):?><div class="empty">Add products and purchases to analyse exposure.</div><?php endif;?></div><?php include __DIR__.'/includes/footer.php';?>

@@ -1,27 +1,25 @@
 <?php
 function db(): PDO {
     static $pdo = null;
-    if ($pdo) return $pdo;
+    if ($pdo instanceof PDO) return $pdo;
+
     try {
-        $pdo = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';charset=utf8mb4', DB_USER, DB_PASS, [
+        $dsn = 'mysql:host=' . DB_HOST
+             . ';port=' . DB_PORT
+             . ';dbname=' . DB_NAME
+             . ';charset=utf8mb4';
+
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
     } catch (PDOException $e) {
+        error_log('Database connection error: ' . $e->getMessage());
         http_response_code(500);
-        exit('Cannot connect to the database. Start MySQL in XAMPP and check config.php.');
+        exit('Database connection failed. Please try again later.');
     }
-    $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    $pdo->exec('USE `' . DB_NAME . '`');
-    // First run: create tables from schema.sql
-    if (!$pdo->query("SHOW TABLES LIKE 'cash_movements'")->fetch()) {
-        $sql = preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/../schema.sql'));
-        foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) $pdo->exec($stmt);
-    }
-    // Upgrade older installs: price changes are linked to the purchase that caused them (needed for undo)
-    if (!$pdo->query("SHOW COLUMNS FROM price_history LIKE 'purchase_id'")->fetch())
-        $pdo->exec('ALTER TABLE price_history ADD COLUMN purchase_id INT NULL, ADD INDEX (purchase_id)');
+
     return $pdo;
 }
 

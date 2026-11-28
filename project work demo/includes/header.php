@@ -11,6 +11,7 @@ $bare = $bare ?? false;
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/cinematic.css">
 </head>
 <body class="<?= $bare ? 'bare' : 'app' ?>">
 <?php if (!$bare): ?>

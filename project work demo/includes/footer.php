@@ -17,5 +17,6 @@
 <?php endif; ?>
 <script src="assets/app.js"></script>
 <script src="assets/theme.js"></script>
+<script src="assets/cinematic.js"></script>
 </body>
 </html>
